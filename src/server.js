@@ -1,5 +1,18 @@
 const express = require('express');
+const client = require('prom-client');
 const app = express();
+
+const requests = new client.Counter({
+  name: 'http_requests_total',
+  help: 'Number of requests',
+  labelNames: ['path', 'status'],
+});
+
+const duration = new client.Histogram({
+  name: 'http_request_duration_seconds',
+  help: 'Response time in seconds',
+  labelNames: ['path'],
+});
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -7,7 +20,8 @@ app.use((req, res, next) => {
     let level = 'info';
     if (res.statusCode >= 500) level = 'error';
     else if (res.statusCode >= 400) level = 'warn';
-
+    requests.inc({ path: req.path, status: res.statusCode });
+    duration.observe({ path: req.path }, (Date.now() - start) / 1000);
     console.log(JSON.stringify({
       time: new Date().toISOString(),
       level,
@@ -64,4 +78,8 @@ app.post('/check', (req, res) => {
   
 });
 
+app.get('/metrics', async (req, res) => {
+  res.set('Content-Type', client.register.contentType);
+  res.send(await client.register.metrics());
+});
 app.listen(8080, () => console.log('running'));
