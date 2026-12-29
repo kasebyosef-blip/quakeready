@@ -39,7 +39,7 @@ app.use(express.json());
 const items = [
   { name: 'water', perPerson: 4, unit: 'litres' },
   { name: 'torch', perPerson: 2, unit: 'pieces' },
-  { name: 'cannedfood', perPerson: 4, unit: 'cans' },
+  { name: 'canned food', perPerson: 4, unit: 'cans' },
   { name: 'blanket', perPerson: 1, unit: 'pieces' },
   { name: 'whistle', perPerson: 2, unit: 'pieces' },
 ];
@@ -82,4 +82,8 @@ app.get('/metrics', async (req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.send(await client.register.metrics());
 });
-app.listen(8080, () => console.log('running'));
+if (require.main === module) {
+  app.listen(8080, () => console.log('running'));
+}
+
+module.exports = app;
