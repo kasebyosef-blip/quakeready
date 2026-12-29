@@ -1,0 +1,10 @@
+groups:
+  - name: quakeready
+    rules:
+      - alert: AppDown
+        expr: up{job="quakeready"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Prometheus cannot reach the QuakeReady app
