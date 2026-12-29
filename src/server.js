@@ -1,5 +1,25 @@
 const express = require('express');
 const app = express();
+
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    let level = 'info';
+    if (res.statusCode >= 500) level = 'error';
+    else if (res.statusCode >= 400) level = 'warn';
+
+    console.log(JSON.stringify({
+      time: new Date().toISOString(),
+      level,
+      method: req.method,
+      path: req.path,
+      status: res.statusCode,
+      ms: Date.now() - start,
+      studentId: '20232022055',
+    }));
+  });
+  next();
+});
 app.use(express.json());
 
 const items = [
