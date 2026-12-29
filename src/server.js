@@ -17,4 +17,31 @@ app.get('/items', (req, res) => {
   res.json(items);
 });
 
+app.post('/check', (req, res) => {
+  const people = req.body?.people;
+  const bag = req.body?.bag;
+
+  if (!Number.isInteger(people) || people < 1 || !bag) {
+    return res.status(400).json({ error: 'people and bag are required' });
+  }
+
+    const missing = [];
+  let total = 0;
+
+  for (const item of items) {
+    const needed = item.perPerson * people;
+    const have = Number(bag[item.name]) || 0;
+    total += Math.min(have / needed, 1);
+
+    if (have < needed) {
+      missing.push({ name: item.name, needed, have });
+    }
+  }
+
+  const score = Math.round((total / items.length) * 100);
+  res.json({ score, missing });
+
+  
+});
+
 app.listen(8080, () => console.log('running'));
